@@ -1,0 +1,72 @@
+baseURL: https://pupuuu.github.io/knowledge-base/
+title: PuPuuu · 个人知识库
+theme: oink
+themesDir: site/themes
+defaultContentLanguage: zh
+enableRobotsTXT: true
+disableKinds: [taxonomy, term]
+languages:
+  zh:
+    label: 简体中文
+    locale: zh-CN
+    hasCJKLanguage: true
+    params:
+      description: PuPuuu 的学习笔记、论文解读和实践记录。
+
+menus:
+  main:
+    - {identifier: docs, name: 深度学习, pageRef: /deep-learning, weight: 20}
+    - {identifier: about, name: 版权与出处, pageRef: /license, weight: 30}
+    - {identifier: github, name: GitHub, url: 'https://github.com/PuPuuu/knowledge-base', weight: 40}
+
+module:
+  mounts:
+    - {source: site/content, target: content}
+    - {source: site/data, target: data}
+    - {source: site/layouts, target: layouts}
+    - {source: site/assets, target: assets}
+    - {source: deep-learning, target: assets/notes}
+    - {source: LICENSE.md, target: assets/notice.md}
+    - {source: deep-learning/article-assets, target: static/article-assets}
+    - {source: LICENSES, target: static/licenses}
+    - {source: site/assets/icons/logo.svg, target: static/favicon.svg}
+
+markup:
+  tableOfContents:
+    endLevel: 3
+  goldmark:
+    parser:
+      attribute:
+        block: true
+      wrapStandAloneImageWithinParagraph: false
+    extensions:
+      passthrough:
+        enable: true
+        delimiters:
+          block: [['$$', '$$'], ['\[', '\]']]
+          inline: [['$', '$'], ['\(', '\)']]
+  highlight:
+    noClasses: false
+
+outputs:
+  home: [HTML, RSS, markdown, LLMS]
+  section: [HTML, RSS, print, markdown]
+  page: [HTML, markdown]
+
+params:
+  offline_search: true
+  offline_search_on_serve: true
+  offline_search_index: content
+  copyright:
+    authors: PuPuuu
+    from_year: 2026
+  ui:
+    docs_section: deep-learning
+    preset: paper
+    typography: technical
+    preset_menu: [paper, slate, github, ink, news, terminal]
+    dark_mode: true
+    sidebar_menu_compact: true
+    sidebar_menu_foldable: true
+    reading_time: true
+    image_zoom: true

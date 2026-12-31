@@ -1,1 +1,7 @@
 .DS_Store
+/public/
+/resources/
+/.hugo_build.lock
+/.hugo_cache/
+/site/themes/
+/site/bin/

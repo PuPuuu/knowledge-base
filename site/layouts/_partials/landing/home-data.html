@@ -1,0 +1,9 @@
+{{/* 保留 OINK 首页组件；目录按笔记编号从实际页面生成。 */}}
+{{ $home := index hugo.Data.home .Site.Language.Lang }}
+{{ $rows := slice }}
+{{ with .Site.GetPage "/deep-learning" }}
+  {{ range .RegularPages.ByWeight }}
+    {{ $rows = $rows | append (printf "- [%s](%s/)" .LinkTitle .Path) }}
+  {{ end }}
+{{ end }}
+{{ return (merge $home (dict "markdown" (dict "title" "全部笔记" "class" "kb-list" "body" (delimit $rows "\n")))) }}

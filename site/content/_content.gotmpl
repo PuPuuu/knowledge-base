@@ -1,0 +1,41 @@
+{{/* 原稿供 GitHub 和网站共用。只在渲染时转换标题、链接和公式。 */}}
+{{ $guide := (resources.Get "notes/README.md").Content }}
+{{ $guide = replaceRE `^# [^\n]+\n` "" $guide }}
+{{ $guide = replace $guide "[返回知识库首页](../README.md)" "" }}
+{{ $guide = replaceRE `建议使用支持数学公式的 Markdown 阅读器；本地配图位于.*` "[配图出处与使用许可](/license/)" $guide }}
+{{ range resources.Match "notes/*.md" }}
+  {{ $file := path.Base .Name }}
+  {{ if eq (lower $file) "readme.md" }}{{ continue }}{{ end }}
+  {{ $id := index (findRE `^[0-9]+` $file 1) 0 }}
+  {{ if not $id }}{{ errorf "笔记文件名须以编号开头：%s" $file }}{{ continue }}{{ end }}
+  {{ $route := printf "deep-learning/%s" $id }}
+  {{ $title := strings.TrimPrefix "# " (index (split .Content "\n") 0) }}
+  {{ $short := index (split $title "：") 0 }}
+  {{ $body := replaceRE `^# [^\n]+\n` "" .Content }}
+  {{/* Goldmark 会把独占一行的等号识别为 Setext 标题。 */}}
+  {{ range findRE `(?ms)^\$\$\n.*?\n\$\$$` $body }}
+    {{ if in . "\n=\n" }}{{ $body = replace $body . (replace . "\n=\n" " =\n") }}{{ end }}
+  {{ end }}
+  {{/* 目录只显示纯文本，在小节标题中使用可直接阅读的数学符号。 */}}
+  {{ range findRE `(?m)^##+ .*\$.*$` $body }}
+    {{ $heading := replaceRE `\$(\d+)\\times(\d+)\$` "${1}×${2}" . }}
+    {{ $heading = replace $heading `$\gamma,\beta$` "γ, β" }}
+    {{ $body = replace $body . (replace $heading "$x$" "x") }}
+  {{ end }}
+  {{ $body = replaceRE `_\{(\p{Han}+)\}` `_{\text{${1}}}` $body }}
+  {{ $body = replace $body "](article-assets/" (print "](" (absURL "article-assets/")) }}
+  {{ $body = replaceRE `(?m)^\$\$([^$\n]+)\$\$[ \t]*$` "$$$$\n${1}\n$$$$" $body }}
+  {{ $guide = replace $guide (printf "](%s)" $file) (printf "](/%s/)" $route) }}
+  {{ $.AddPage (dict "path" $route "type" "docs" "title" $title
+      "linkTitle" (printf "%s · %s" $id $short) "weight" (int (strings.TrimLeft "0" $id))
+      "content" (dict "mediaType" "text/markdown" "value" $body)) }}
+{{ end }}
+{{ .AddPage (dict "path" "deep-learning" "kind" "section" "type" "docs"
+    "title" "深度学习由浅入深" "params" (dict "no_list" true "reading_time" false)
+    "content" (dict "mediaType" "text/markdown" "value" $guide)) }}
+
+{{ $notice := replaceRE `^# [^\n]+\n` "" (resources.Get "notice.md").Content }}
+{{ $notice = replace $notice "](LICENSES/" (print "](" (absURL "licenses/")) }}
+{{ $notice = replace $notice "](deep-learning/article-assets/" (print "](" (absURL "article-assets/")) }}
+{{ .AddPage (dict "path" "license" "title" "版权与许可" "type" "docs"
+    "params" (dict "reading_time" false) "content" (dict "mediaType" "text/markdown" "value" $notice)) }}

@@ -1,0 +1,29 @@
+sections: [hero, cards, markdown]
+hero:
+  align: center
+  eyebrow: PuPuuu · 学习笔记
+  title_lines:
+    - words: [{text: 深度学习由浅入深}]
+  lead: 从一次参数更新讲起，沿着图像识别和语言建模两条线读经典论文。
+  actions:
+    - {label: 从第一篇读起, url: deep-learning/01/, icon: fa-solid fa-book-open, style: primary}
+    - {label: 浏览全部笔记, url: deep-learning/, icon: fa-solid fa-list, style: ghost}
+cards:
+  title: 按问题选读
+  columns: 3
+  items:
+    - title: 为什么网络越深，训练误差反而越高？
+      desc: '[梯度下降](/deep-learning/01/) → [归一化](/deep-learning/05/) → [残差连接](/deep-learning/06/)'
+      meta: 01 · 05 · 06
+      icon: fa-solid fa-layer-group
+      url: deep-learning/06/
+    - title: 翻译时，模型应该看原文的哪个词？
+      desc: '[Seq2Seq](/deep-learning/08/) → [Attention](/deep-learning/09/) → [Transformer](/deep-learning/10/)'
+      meta: 08 · 09 · 10
+      icon: fa-solid fa-language
+      url: deep-learning/08/
+    - title: 同一句话，不同模型各自要预测什么？
+      desc: '[GPT 与 BERT](/deep-learning/11/) → [T5](/deep-learning/12/)'
+      meta: 11 · 12
+      icon: fa-solid fa-pen-nib
+      url: deep-learning/11/
